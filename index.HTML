@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courier slips • compact signature & date • perfect A4 fit</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 12px;
+        }
+
+        /* A4 sheet exact width - optimized padding */
+        .sheet {
+            max-width: 210mm;
+            width: 100%;
+            background: white;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+            border-radius: 10px;
+            padding: 6mm 5mm 5mm 5mm;
+            margin-bottom: 24px;
+        }
+
+        /* 2x2 grid with tighter gaps for perfect fit */
+        .slip-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5mm 5mm;
+            counter-reset: slip-counter;
+        }
+
+        /* individual slip card — more compact */
+        .slip {
+            border: 2px solid #cbd5e1;
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 20, 30, 0.04);
+            padding: 14px 14px 12px 14px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* smaller header */
+        .slip-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: left;
+			hight: 70px;
+			weight: 40px;
+            gap: 6px;
+        }
+
+        
+
+        .logo-text .line1 {
+            font-size: 18px;
+            color: #1e3a5f;
+            letter-spacing: -0.2px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .logo-text .line2 {
+            font-size: 8px;
+            color: #53718e;
+            letter-spacing: 0.2px;
+            font-weight: 500;
+        }
+
+        /* receiver section - compact */
+        .receiver-section {
+            background: #f0f5fd;
+            border-radius: 18px;
+            padding: 10px 10px 8px 10px;
+            margin-bottom: 8px;
+            border: 1px solid #c7ddf5;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: #1f4a7a;
+            margin-bottom: 8px;
+        }
+        .section-title::before {
+            content: "📦";
+            font-size: 16px;
+            margin-right: 4px;
+        }
+		.section-titlee {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: #1f4a7a;
+            margin-bottom: 8px;
+        }
+        .section-titlee::before {
+            content: "";
+            font-size: 14px;
+            margin-right: 4px;
+        }
+
+        .field-row {
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 5px;
+            border-bottom: 1px dotted #9fb7d3;
+            padding-bottom: 3px;
+        }
+
+        .field-icon {
+            width: 20px;
+            font-size: 11px;
+            color: #2c5779;
+        }
+
+        .receiver-input {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 1000;
+            color: #101828;
+            background: white;
+            border: 1px solid #b8cee8;
+            outline: none;
+            padding: 6px 8px;
+            border-radius: 10px;
+            width: 100%;
+            transition: 0.1s;
+        }
+
+        .receiver-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37,99,235,0.2);
+        }
+
+        textarea.receiver-input {
+            resize: vertical;
+            min-height: 42px;
+            font-size: 12px;
+        }
+
+        .row-2col {
+            display: flex;
+            gap: 8px;
+            margin-top: 2px;
+        }
+        .col {
+            flex: 1;
+        }
+        .col .field-row {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        /* sender phone - very compact */
+        .sender-phone-block {
+            background: #f8fafd;
+            border-radius: 30px;
+            padding: 6px 12px;
+            margin: 4px 0 8px 0;
+            border: 1px solid #dde3ec;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+        .sender-phone-label {
+            font-weight: 600;
+            color: #476c94;
+            font-size: 11px;
+        }
+        .sender-phone-value {
+            font-weight: 600;
+            color: #0a1e33;
+            background: #eef3fa;
+            padding: 3px 14px;
+            border-radius: 30px;
+            font-size: 14px;
+            border: 1px solid #c8d9f0;
+        }
+
+        /* DATE row - more compact */
+        .date-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f2f6fc;
+            border-radius: 30px;
+            padding: 4px 12px 4px 10px;
+            margin: 4px 0 8px 0;
+            border: 1px solid #ccdff2;
+        }
+        .date-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #2a4f70;
+            letter-spacing: 0.2px;
+        }
+        .date-value {
+            font-weight: 600;
+            font-size: 11px;
+            color: #132e48;
+            background: white;
+            padding: 3px 10px;
+            border-radius: 30px;
+            border: 1px solid #b7cfec;
+        }
+
+        /* signature row - smaller */
+        .signature-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 2px 0 4px 0;
+            border-top: 1px dashed #a0b9d6;
+            padding-top: 6px;
+        }
+        .signature-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #1e4c7a;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .signature-place {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #2a4e72;
+            background: #f5faff;
+            padding: 0 20px 0 8px;
+            border-bottom: 2px solid #5f7da0;
+            min-width: 100px;
+            text-align: right;
+            font-style: italic;
+            letter-spacing: 1px;
+        }
+
+        /* NO ref line, NO barcode, NO extra elements */
+
+        /* slip counter - smaller */
+        .slip::after {
+            counter-increment: slip-counter;
+            content: "◆ " counter(slip-counter);
+            position: absolute;
+            bottom: -6px;
+            right: 16px;
+            background: white;
+            font-size: 7px;
+            font-weight: 600;
+            color: #53799e;
+            padding: 0 5px;
+            border: 1px solid #b7cde0;
+            border-radius: 16px;
+            line-height: 14px;
+            opacity: 0.6;
+        }
+
+        /* print optimization */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .sheet {
+                box-shadow: none;
+                border-radius: 0;
+                padding: 4mm 3mm 3mm 3mm;
+                max-width: 100%;
+            }
+            .slip {
+                box-shadow: none;
+                border: 1px solid #333;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .receiver-section { background: #f2f8ff; }
+            .sender-phone-block { background: #f0f4fa; }
+            .action-bar, .info-note {
+                display: none !important;
+            }
+        }
+
+        /* buttons */
+        .action-bar {
+            display: flex;
+            gap: 16px;
+            margin: 0 0 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .btn {
+            background: #1e3a5f;
+            color: white;
+            border: none;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 10px 28px;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,30,60,0.25);
+            transition: all 0.2s;
+            border: 1px solid #163653;
+        }
+        .btn:hover {
+            background: #0f2a44;
+            transform: scale(1.01);
+        }
+        .btn-outline {
+            background: white;
+            color: #1e3a5f;
+            border: 1px solid #1e3a5f;
+            box-shadow: none;
+        }
+        .btn-outline:hover {
+            background: #eaf0f8;
+        }
+        .info-note {
+            max-width: 210mm;
+            width: 100%;
+            margin-top: 8px;
+            background: #e7f0fc;
+            color: #1d3d64;
+            padding: 10px 16px;
+            border-radius: 40px;
+            text-align: center;
+            font-size: 13px;
+            border: 1px solid #bed6f0;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="action-bar">
+        <button class="btn" id="fillSampleBtn">📋 RESET</button>
+        <button class="btn btn-outline" id="printBtn">🖨️ PRIENT</button>
+    </div>
+
+    <!-- A4 sheet with 4 compact slips (no ref, smaller date/signature) -->
+    <div class="sheet" id="a4Sheet">
+        <div class="slip-grid">
+            <!-- SLIP 1 -->
+            <div class="slip">
+                <div class="slip-header">
+                    <div class="logo-area">
+                        <img src="LLPO.PNG" alt="Company Logo" class="custom-logo">
+                        <div class="logo-text">
+                            <div class="line1">VARDHMAN SOLUTIONS</div>
+                            <div class="line2">A EDUCATION SOLUTION FOR LEARNERS</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="receiver-section">
+                    <div class="section-title">RECEIVER'S</div>
+                    <div class="section-titlee">
+						<span class="field-icon">NAME</span>
+                        <input type="text" class="receiver-input" id="recName1" value="Dr. Alisha Mehta" placeholder="Full name">
+                    </div>
+                    <div class="section-titlee">
+                        <span class="field-icon">PHONE</span>
+                        <input type="text" class="receiver-input" id="recPhone1" value="+91 98765 43210" placeholder="Phone">
+                    </div>
+                    <div class="section-titlee">
+                        <span class="field-icon">ADDRESS</span>
+                        <textarea class="receiver-input" id="recAddress1" rows="3" placeholder="Street address">A-402, Sunshine Apartments, Andheri East</textarea>
+                    </div>
+                    <div class="row-2col">
+                        <div class="col">
+                            <div class="field-row">
+                                <span class="section-titlee">PIN CODE</span>
+                                
+                            </div>
+                        </div>
+                        
+                          
+                                <span class="field-icon"></span>
+                                <input type="text" class="receiver-input" id="recPincode1" value="400069" placeholder="Pincode">
+                            </div>
+                       
+                </div>
+
+                <div class="sender-phone-block">
+				
+                    <span class="sender-phone-label">FROM-MANISH SINGH</span>
+                    <span class="sender-phone-value">9625947811</span>
+                </div>
+				  
+				  
+
+                <!-- smaller date row -->
+                <div class="date-row">
+                    <span class="date-label">📅 DATE</span>
+                    <span class="date-value" id="date1" contenteditable="true">2025-03-16</span>
+                </div>
+
+                <!-- compact signature line -->
+                <div class="signature-row">
+                    <span class="signature-label">AUTHORIZED SIGNATURE</span>
+                    <span class="signature-place">__________</span>
+                </div>
+                <!-- NO ref, NO barcode -->
+            </div>
+
+            <!-- SLIP 2 -->
+            <div class="slip">
+                <div class="slip-header"><div class="logo-area"> <img src="LLPO.PNG" alt="Company Logo" class="custom-logo"><div class="logo-text"><div class="line1">VARDHMAN SOLUTIONS</div><div class="line2">A EDUCATION SOLUTION FOR LEARNERS</div></div></div></div>
+                <div class="receiver-section">
+                    <div class="section-title">RECEIVER'S</div>
+                    <div class="section-titlee"><span class="field-icon">NAME</span><input type="text" class="receiver-input" id="recName2" value="Mr. Jean-Pierre Dubois" placeholder="Name"></div>
+                    <div class="section-titlee"><span class="field-icon">PHONE</span><input type="text" class="receiver-input" id="recPhone2" value="+33 6 45 78 23 11" placeholder="Phone"></div>
+                    <div class="section-titlee"><span class="field-icon">ADDRESS</span><textarea class="receiver-input" id="recAddress2" rows="3">18 Rue de la Paix, 75002 Paris</textarea></div>
+                    <div class="row-2col"><div class="col"><div class="field-row"><span class="section-titlee">PIN CODE</span>
+					
+                                <span class="field-icon"></span><input type="text" class="receiver-input" id="recPincode2" value="75002" placeholder="Pincode"></div></div></div>
+                </div>
+                <div class="sender-phone-block"><span class="sender-phone-label">FROM-MANISH SINGH</span><span class="sender-phone-value">9625947811</span></div>
+				
+                <div class="date-row"><span class="date-label">📅 DATE</span><span class="date-value" contenteditable="true">2025-03-16</span></div>
+                <div class="signature-row"><span class="signature-label">AUTHORIZED SIGNATURE</span><span class="signature-place">__________</span></div>
+            </div>
+
+            <!-- SLIP 3 -->
+            <div class="slip">
+                <div class="slip-header"><div class="logo-area"><img src="LLPO.PNG" alt="Company Logo" class="custom-logo"><div class="logo-text"><div class="line1">VARDHMAN SOLUTIONS</div><div class="line2">A EDUCATION SOLUTION FOR LEARNERS</div></div></div></div>
+                <div class="receiver-section">
+                    <div class="section-title">RECEIVER'S</div>
+                    <div class="section-titlee"><span class="field-icon">NAME</span><input type="text" class="receiver-input" id="recName3" value="Ms. Yuki Tanaka" placeholder="Name"></div>
+                    <div class="section-titlee"><span class="field-icon">PHONE</span><input type="text" class="receiver-input" id="recPhone3" value="+81 90 1234 7890" placeholder="Phone"></div>
+                    <div class="section-titlee"><span class="field-icon">ADDRESS</span><textarea class="receiver-input" id="recAddress3" rows="3">2-7-7 Nishi-Shinjuku, Shinjuku City</textarea></div>
+                    <div class="row-2col"><div class="col"><div class="field-row"><span class="section-titlee">pin code             </span>
+					
+					
+					<span class="field-icon"></span><input type="text" class="receiver-input" id="recPincode3" value="163-0722" placeholder="Pincode"></div></div></div>
+                </div>
+                <div class="sender-phone-block"><span class="sender-phone-label">FROM-MANISH SINGH</span><span class="sender-phone-value">9625947811</span></div>
+				
+                <div class="date-row"><span class="date-label">📅 DATE</span><span class="date-value" contenteditable="true">2025-03-17</span></div>
+                <div class="signature-row"><span class="signature-label">AUTHORIZED SIGNATURE</span><span class="signature-place">__________</span></div>
+            </div>
+
+            <!-- SLIP 4 -->
+            <div class="slip">
+                <div class="slip-header"><div class="logo-area"><img src="LLPO.PNG" alt="Company Logo" class="custom-logo"><div class="logo-text"><div class="line1">VARDHMAN SOLUTIONS</div><div class="line2">A EDUCATION SOLUTION FOR LEARNERS</div></div></div></div>
+                <div class="receiver-section">
+                    <div class="section-title">RECEIVER'S</div>
+                    <div class="section-titlee"><span class="field-icon">NAME</span><input type="text" class="receiver-input" id="recName4" value="Mr. Carlos Mendez" placeholder="Name"></div>
+                    <div class="section-titlee"><span class="field-icon">PHONE</span><input type="text" class="receiver-input" id="recPhone4" value="+52 55 7890 4321" placeholder="Phone"></div>
+                    <div class="section-titlee"><span class="field-icon">ADDRESS</span><textarea class="receiver-input" id="recAddress4" rows="3">Av. Insurgentes Sur 1234, Col. Del Valle</textarea></div>
+                    <div class="row-2col"><div class="col"><div class="field-row"><span class="section-titlee">PIN CODE</span>
+					
+					
+					<span class="field-icon"></span><input type="text" class="receiver-input" id="recPincode4" value="03100" placeholder="Pincode"></div></div></div>
+                </div>
+                <div class="sender-phone-block"><span class="sender-phone-label">FROM-MANISH SINGH</span><span class="sender-phone-value">9625947811</span></div>
+				
+                <div class="date-row"><span class="date-label">📅 DATE</span><span class="date-value" contenteditable="true">2025-03-16</span></div>
+                <div class="signature-row"><span class="signature-label">AUTHORIZED SIGNATURE</span><span class="signature-place">__________</span></div>
+            </div>
+        </div>
+        <!-- faint A4 hint -->
+        <div style="text-align: right; font-size: 7px; color: #a2b9d4; margin-top: 3px;">A4 optimized · no ref · compact</div>
+    </div>
+
+    <div class="info-note">
+        ✎ Receiver editable · signature & date condensed · perfectly fits A4 (reference removed)
+    </div>
+
+    <script>
+        (function() {
+            function fillSampleReceivers() {
+                const samples = [
+                    { name: 'Dr. Priya Sharma', phone: '+91 99887 66554', address: '15, Lake View Road, Kolkata', state: 'West Bengal', pincode: '700029' },
+                    { name: 'Mr. Liam O\'Connor', phone: '+353 87 654 3210', address: '42 Merrion Square, Dublin 2', state: 'Leinster', pincode: 'D02 XY73' },
+                    { name: 'Ms. Mei Lin', phone: '+86 138 5555 1234', address: '88 Nanjing Road, Shanghai', state: 'Shanghai', pincode: '200003' },
+                    { name: 'Sr. Ana Paula Costa', phone: '+55 11 97777 1234', address: 'Rua Augusta 1500, São Paulo', state: 'SP', pincode: '01304-001' }
+                ];
+
+                for (let i = 1; i <= 4; i++) {
+                    const s = samples[i-1];
+                    document.getElementById(`recName${i}`).value = s.name;
+                    document.getElementById(`recPhone${i}`).value = s.phone;
+                    document.getElementById(`recAddress${i}`).value = s.address;
+                    document.getElementById(`recState${i}`).value = s.state;
+                    document.getElementById(`recPincode${i}`).value = s.pincode;
+                }
+                document.querySelectorAll('.date-value').forEach((el, idx) => { if (idx<4) el.innerText = '2025-03-16'; });
+            }
+
+            document.getElementById('fillSampleBtn').addEventListener('click', fillSampleReceivers);
+            document.getElementById('printBtn').addEventListener('click', () => window.print());
+        })();
+    </script>
+</body>
+</html>
